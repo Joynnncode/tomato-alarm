@@ -1,0 +1,146 @@
+:root {
+  --pink-50: #fff5f7;
+  --pink-100: #ffe4ec;
+  --pink-200: #fecdd9;
+  --pink-300: #fda4bb;
+  --pink-400: #fb7ba0;
+  --pink-500: #ec4899;
+  --pink-600: #db2777;
+  --pink-700: #be185d;
+
+  --ink-900: #2a1a22;
+  --ink-700: #55404a;
+  --ink-500: #8a7480;
+  --ink-300: #c9b9c1;
+  --ink-100: #f2e8ec;
+
+  --surface: #ffffff;
+  --surface-muted: var(--pink-50);
+  --border: var(--pink-100);
+  --shadow-color: rgba(219, 39, 119, 0.14);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink-900);
+  background: var(--surface-muted);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.popover-body {
+  background: transparent;
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--pink-200);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--pink-500);
+  color: white;
+  box-shadow: 0 4px 14px var(--shadow-color);
+}
+
+.btn-primary:hover {
+  background: var(--pink-600);
+}
+
+.btn-secondary {
+  background: var(--pink-100);
+  color: var(--pink-700);
+}
+
+.btn-secondary:hover {
+  background: var(--pink-200);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-500);
+}
+
+.btn-ghost:hover {
+  background: var(--ink-100);
+  color: var(--ink-900);
+}
+
+.btn-danger {
+  background: transparent;
+  color: #d1436a;
+}
+
+.btn-danger:hover {
+  background: #ffe4ec;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 10px var(--shadow-color);
+}
