@@ -12,6 +12,12 @@ A minimal, pink, menu bar Pomodoro timer and time tracking app for macOS. Track 
 * **Native notifications** when a countdown finishes.
 * **100% local.** All data is stored in a local SQLite database. No account, no cloud.
 
+## Download
+
+Grab the latest build from the [Releases page](https://github.com/Joynnncode/tomato-alarm/releases/latest), open the `.dmg`, and drag Tomato Alarm into Applications. Currently built for Apple Silicon Macs (M1 and newer). Intel Mac users should run from source below.
+
+Since this build isn't code signed, macOS Gatekeeper will warn that it's from an unidentified developer the first time you open it. Right click (or Control click) the app and choose Open, then confirm, to bypass this once.
+
 ## Getting started (run from source)
 
 Requirements: [Node.js](https://nodejs.org) 20+ and npm.
