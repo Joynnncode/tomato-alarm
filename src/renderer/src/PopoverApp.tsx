@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Category, TimerMode, TimerState } from '../../../shared/types'
-import { formatClock, formatDuration } from './lib/format'
+import { formatClock, formatDuration, toLocalISODate } from './lib/format'
 
 const DURATION_PRESETS = [15, 25, 45, 60]
 
 function todayISO(): string {
-  return new Date().toISOString().slice(0, 10)
+  return toLocalISODate(new Date())
 }
 
 export default function PopoverApp(){
@@ -108,7 +108,7 @@ export default function PopoverApp(){
               className={mode === 'stopwatch' ? 'mode-btn active' : 'mode-btn'}
               onClick={() => setMode('stopwatch')}
             >
-              Stopwatch
+              Count Up
             </button>
           </div>
 

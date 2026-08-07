@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { RangeSummary } from '../../../../shared/types'
 import { useCategories } from '../lib/CategoriesContext'
-import { formatDuration } from '../lib/format'
+import { formatDuration, toLocalISODate } from '../lib/format'
 
 type RangeType = 'week' | 'year'
 
@@ -10,10 +10,6 @@ const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const MONTH_LABELS = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
 ]
-
-function toISODate(d: Date): string {
-  return d.toISOString().slice(0, 10)
-}
 
 function startOfWeek(d: Date): Date {
   const copy = new Date(d)
@@ -36,7 +32,7 @@ export default function HistoryView(){
       const end = new Date(start)
       end.setDate(end.getDate() + 6)
       const label = `${start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`
-      return { startISO: toISODate(start), endISO: toISODate(end), label }
+      return { startISO: toLocalISODate(start), endISO: toLocalISODate(end), label }
     }
     const year = anchor.getFullYear()
     return {
@@ -57,7 +53,7 @@ export default function HistoryView(){
       return WEEKDAY_LABELS.map((label, i) => {
         const d = new Date(start)
         d.setDate(d.getDate() + i)
-        const iso = toISODate(d)
+        const iso = toLocalISODate(d)
         const entry = summary.byDate.find((e) => e.date === iso)
         return { label, minutes: Math.round((entry?.totalSeconds ?? 0) / 60) }
       })

@@ -3,29 +3,19 @@ import type { SessionRecord } from '../../../../shared/types'
 import DayTimeline from '../components/DayTimeline'
 import SessionEditModal from '../components/SessionEditModal'
 import { useCategories } from '../lib/CategoriesContext'
-import { formatDuration, formatTimeOfDay } from '../lib/format'
-
-function toISODate(d: Date): string {
-  return d.toISOString().slice(0, 10)
-}
-
-function addDays(dateISO: string, delta: number): string {
-  const d = new Date(`${dateISO}T00:00:00`)
-  d.setDate(d.getDate() + delta)
-  return toISODate(d)
-}
+import { addLocalDays, formatDuration, formatTimeOfDay, toLocalISODate } from '../lib/format'
 
 function formatDateLabel(dateISO: string): string {
   const d = new Date(`${dateISO}T00:00:00`)
-  const today = toISODate(new Date())
-  const yesterday = addDays(today, -1)
+  const today = toLocalISODate(new Date())
+  const yesterday = addLocalDays(today, -1)
   if (dateISO === today) return 'Today'
   if (dateISO === yesterday) return 'Yesterday'
   return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
 export default function TodayView(){
-  const [dateISO, setDateISO] = useState(toISODate(new Date()))
+  const [dateISO, setDateISO] = useState(toLocalISODate(new Date()))
   const [sessions, setSessions] = useState<SessionRecord[]>([])
   const [selected, setSelected] = useState<SessionRecord | null>(null)
   const { categoryById, activeCategories } = useCategories()
@@ -62,14 +52,14 @@ export default function TodayView(){
           <div className="page-subtitle">See exactly what you spent your day on.</div>
         </div>
         <div className="date-nav">
-          <button className="date-nav-btn" onClick={() => setDateISO((d) => addDays(d, -1))}>
+          <button className="date-nav-btn" onClick={() => setDateISO((d) => addLocalDays(d, -1))}>
             ‹
           </button>
           <span className="date-label">{formatDateLabel(dateISO)}</span>
           <button
             className="date-nav-btn"
-            onClick={() => setDateISO((d) => addDays(d, 1))}
-            disabled={dateISO >= toISODate(new Date())}
+            onClick={() => setDateISO((d) => addLocalDays(d, 1))}
+            disabled={dateISO >= toLocalISODate(new Date())}
           >
             ›
           </button>

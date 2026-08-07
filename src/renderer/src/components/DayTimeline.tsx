@@ -1,6 +1,6 @@
 import type { SessionRecord } from '../../../../shared/types'
 import { useCategories } from '../lib/CategoriesContext'
-import { formatDuration, formatTimeOfDay } from '../lib/format'
+import { formatDuration, formatTimeOfDay, toLocalISODate } from '../lib/format'
 
 const PX_PER_HOUR = 56
 const HOURS = Array.from({ length: 24 }, (_, i) => i)
@@ -20,7 +20,7 @@ export default function DayTimeline({ dateISO, sessions, onSelect }: Props){
   const dayStart = new Date(`${dateISO}T00:00:00`)
   const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000)
   const now = new Date()
-  const isToday = dateISO === new Date().toISOString().slice(0, 10)
+  const isToday = dateISO === toLocalISODate(new Date())
   const nowTop = isToday ? (minutesSinceMidnight(now, dayStart) / 60) * PX_PER_HOUR : null
 
   return (

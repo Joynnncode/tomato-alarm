@@ -19,6 +19,13 @@ const DEFAULT_CATEGORIES: { name: string; color: string }[] = [
 
 let db: Database.Database
 
+// Local calendar-day string (never UTC), so summaries group sessions by the
+// day they actually happened in the user's timezone.
+function toLocalDateKey(d: Date): string {
+  const pad = (n: number): string => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
 export function initDb(): void {
   const dbPath = join(app.getPath('userData'), 'tomato-alarm.sqlite3')
   db = new Database(dbPath)
@@ -160,8 +167,8 @@ export const sessionsRepo = {
     db.prepare('DELETE FROM sessions WHERE id = ?').run(id)
   },
   listByDay(dateISO: string): SessionRecord[] {
-    const start = `${dateISO}T00:00:00.000Z`
-    const end = `${dateISO}T23:59:59.999Z`
+    const start = new Date(`${dateISO}T00:00:00`).toISOString()
+    const end = new Date(`${dateISO}T23:59:59.999`).toISOString()
     const rows = db
       .prepare(
         'SELECT * FROM sessions WHERE start_time <= ? AND end_time >= ? ORDER BY start_time ASC'
@@ -169,12 +176,14 @@ export const sessionsRepo = {
       .all(end, start)
     return rows.map(rowToSession)
   },
-  listByRange(startISO: string, endISO: string): SessionRecord[] {
+  listByRange(startDateISO: string, endDateISO: string): SessionRecord[] {
+    const start = new Date(`${startDateISO}T00:00:00`).toISOString()
+    const end = new Date(`${endDateISO}T23:59:59.999`).toISOString()
     const rows = db
       .prepare(
         'SELECT * FROM sessions WHERE start_time <= ? AND end_time >= ? ORDER BY start_time ASC'
       )
-      .all(endISO, startISO)
+      .all(end, start)
     return rows.map(rowToSession)
   }
 }
@@ -188,7 +197,7 @@ export function computeRangeSummary(startISO: string, endISO: string): RangeSumm
   for (const s of sessions) {
     totalSeconds += s.durationSeconds
     byCategoryMap.set(s.categoryId, (byCategoryMap.get(s.categoryId) ?? 0) + s.durationSeconds)
-    const dateKey = s.startTime.slice(0, 10)
+    const dateKey = toLocalDateKey(new Date(s.startTime))
     byDateMap.set(dateKey, (byDateMap.get(dateKey) ?? 0) + s.durationSeconds)
   }
 
