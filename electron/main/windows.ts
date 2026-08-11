@@ -69,6 +69,7 @@ export function createPopoverWindow(): BrowserWindow {
     vibrancy: 'popover',
     visualEffectState: 'active',
     roundedCorners: true,
+    acceptFirstMouse: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false
@@ -137,6 +138,7 @@ export function createMainWindow(): BrowserWindow {
     titleBarStyle: 'hiddenInset',
     backgroundColor: '#fff5f7',
     show: false,
+    acceptFirstMouse: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false
