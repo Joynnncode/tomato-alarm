@@ -67,3 +67,9 @@
   padding: 8px 10px;
   font-size: 14px;
 }
+
+.form-error {
+  font-size: 12px;
+  color: #d1436a;
+  padding: 2px 2px 0;
+}

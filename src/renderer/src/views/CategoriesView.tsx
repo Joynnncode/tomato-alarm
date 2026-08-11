@@ -30,30 +30,42 @@ function CategoryRow({ category, onChanged }: { category: Category; onChanged: (
   const [name, setName] = useState(category.name)
   const [color, setColor] = useState(category.color)
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   async function save(): Promise<void> {
     if (!name.trim()) return
     setSaving(true)
+    setError(null)
     try {
       await window.api.categories.update({ id: category.id, name: name.trim(), color })
       setEditing(false)
       onChanged()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save this category.')
     } finally {
       setSaving(false)
     }
   }
 
   async function toggleArchive(): Promise<void> {
-    await window.api.categories.update({ id: category.id, archived: !category.archived })
-    onChanged()
+    try {
+      await window.api.categories.update({ id: category.id, archived: !category.archived })
+      onChanged()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update this category.')
+    }
   }
 
   async function remove(): Promise<void> {
     if (!confirm(`Delete "${category.name}"? Past sessions will keep their time but become uncategorized.`)) {
       return
     }
-    await window.api.categories.delete(category.id)
-    onChanged()
+    try {
+      await window.api.categories.delete(category.id)
+      onChanged()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete this category.')
+    }
   }
 
   if (editing) {
@@ -66,6 +78,7 @@ function CategoryRow({ category, onChanged }: { category: Category; onChanged: (
           autoFocus
         />
         <ColorSwatches value={color} onChange={setColor} />
+        {error && <div className="form-error">{error}</div>}
         <div className="category-row-actions">
           <button className="btn btn-ghost" onClick={() => setEditing(false)} disabled={saving}>
             Cancel
@@ -79,20 +92,23 @@ function CategoryRow({ category, onChanged }: { category: Category; onChanged: (
   }
 
   return (
-    <div className={category.archived ? 'category-row archived' : 'category-row'}>
-      <span className="dot" style={{ background: category.color }} />
-      <span className="category-row-name">{category.name}</span>
-      <div className="category-row-actions">
-        <button className="btn btn-ghost" onClick={() => setEditing(true)}>
-          Edit
-        </button>
-        <button className="btn btn-ghost" onClick={toggleArchive}>
-          {category.archived ? 'Unarchive' : 'Archive'}
-        </button>
-        <button className="btn btn-danger" onClick={remove}>
-          Delete
-        </button>
+    <div>
+      <div className={category.archived ? 'category-row archived' : 'category-row'}>
+        <span className="dot" style={{ background: category.color }} />
+        <span className="category-row-name">{category.name}</span>
+        <div className="category-row-actions">
+          <button className="btn btn-ghost" onClick={() => setEditing(true)}>
+            Edit
+          </button>
+          <button className="btn btn-ghost" onClick={toggleArchive}>
+            {category.archived ? 'Unarchive' : 'Archive'}
+          </button>
+          <button className="btn btn-danger" onClick={remove}>
+            Delete
+          </button>
+        </div>
       </div>
+      {error && <div className="form-error">{error}</div>}
     </div>
   )
 }
@@ -102,6 +118,7 @@ export default function CategoriesView(){
   const [newName, setNewName] = useState('')
   const [newColor, setNewColor] = useState(CATEGORY_PALETTE[0])
   const [creating, setCreating] = useState(false)
+  const [createError, setCreateError] = useState<string | null>(null)
 
   const active = categories.filter((c) => !c.archived)
   const archived = categories.filter((c) => c.archived)
@@ -109,10 +126,17 @@ export default function CategoriesView(){
   async function handleCreate(): Promise<void> {
     if (!newName.trim()) return
     setCreating(true)
+    setCreateError(null)
     try {
       await window.api.categories.create({ name: newName.trim(), color: newColor })
       setNewName('')
-      refresh()
+      await refresh()
+    } catch (err) {
+      setCreateError(
+        err instanceof Error && /UNIQUE/.test(err.message)
+          ? `A category named "${newName.trim()}" already exists.`
+          : 'Could not create this category. Please try again.'
+      )
     } finally {
       setCreating(false)
     }
@@ -138,6 +162,7 @@ export default function CategoriesView(){
           />
         </div>
         <ColorSwatches value={newColor} onChange={setNewColor} />
+        {createError && <div className="form-error">{createError}</div>}
         <button className="btn btn-primary" onClick={handleCreate} disabled={creating || !newName.trim()}>
           Add category
         </button>
