@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { SessionRecord } from '../../../../shared/types'
 import DayTimeline from '../components/DayTimeline'
 import SessionEditModal from '../components/SessionEditModal'
@@ -30,6 +30,21 @@ export default function TodayView(){
   const sorted = [...sessions].sort(
     (a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime()
   )
+
+  const categoryBreakdown = useMemo(() => {
+    const byCategory = new Map<number | null, number>()
+    for (const s of sessions) {
+      byCategory.set(s.categoryId, (byCategory.get(s.categoryId) ?? 0) + s.durationSeconds)
+    }
+    const max = Math.max(...byCategory.values(), 1)
+    return Array.from(byCategory.entries())
+      .map(([categoryId, totalSeconds]) => ({
+        category: categoryById(categoryId),
+        totalSeconds,
+        pct: (totalSeconds / max) * 100
+      }))
+      .sort((a, b) => b.totalSeconds - a.totalSeconds)
+  }, [sessions, categoryById])
 
   async function handleAddManual(): Promise<void> {
     const now = new Date()
@@ -71,6 +86,26 @@ export default function TodayView(){
           <div className="card today-total-card">
             <div className="today-total-value">{formatDuration(total)}</div>
             <div className="today-total-label">tracked on {formatDateLabel(dateISO).toLowerCase()}</div>
+
+            {categoryBreakdown.length > 0 && (
+              <div className="category-breakdown" style={{ marginTop: 16 }}>
+                {categoryBreakdown.map((c) => (
+                  <div className="breakdown-row" key={c.category?.id ?? 'none'}>
+                    <span className="breakdown-label">
+                      <span className="dot" style={{ background: c.category?.color ?? '#c9b9c1' }} />
+                      {c.category?.name ?? 'Uncategorized'}
+                    </span>
+                    <div className="breakdown-bar-track">
+                      <div
+                        className="breakdown-bar-fill"
+                        style={{ width: `${c.pct}%`, background: c.category?.color ?? '#c9b9c1' }}
+                      />
+                    </div>
+                    <span className="breakdown-duration">{formatDuration(c.totalSeconds)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <button className="btn btn-secondary" style={{ marginBottom: 14, width: '100%' }} onClick={handleAddManual}>
